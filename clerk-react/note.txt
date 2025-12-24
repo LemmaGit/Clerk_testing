@@ -1,0 +1,85 @@
+import {
+  RedirectToSignIn,
+  SignedIn,
+  SignedOut,
+  useClerk,
+} from "@clerk/clerk-react";
+import DisplayLists from "./components/DisplayLists";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import ExpensiveComponent from "./components/ExpensiveComponent";
+import { ErrorBoundary } from "react-error-boundary";
+import Fallback from "./components/ErrorBoundaries";
+// const MemoizedEc = memo(
+//   ExpensiveComponent,
+//   (before, after) => before.btnLabel === after.btnLabel
+// );
+const MemoizedEc = memo(ExpensiveComponent);
+// use await window.Clerk.session.getToken({ template: 'token' }) token is the JWT template name to get the token after user is signed in and type that into the Dev Console to see the token details
+function App() {
+  const [value, setValue] = useState("");
+  const ref = useRef(() => {});
+  useEffect(() => {
+    ref.current = () => console.log(value);
+  });
+  console.log(value);
+  const clickHandler = useCallback(() => ref.current?.(), []);
+  // const clickHandler = useCallback(() => {
+  //   console.log(value);
+  // }, [value]);
+
+  return (
+    <ErrorBoundary
+      FallbackComponent={Fallback}
+      onReset={() => window.location.reload()}
+      onError={(error, info) => {
+        console.log(error, info);
+      }}
+    >
+      <Child />
+    </ErrorBoundary>
+    //#1
+    //   <div className="flex flex-col gap-2">
+    //     <input
+    //       className="border mb-2 p-1 rounded-sm"
+    //       type="text"
+    //       value={value}
+    //       name="input"
+    //       onChange={(e) => setValue(e.target.value)}
+    //     />
+    //     <MemoizedEc btnLabel="Click Me" onClick={clickHandler} />
+    //     <Status />
+    //   </div>
+    // );
+
+    //#2
+    // const { signOut } = useClerk();
+    // return (
+    //   <>
+    //     <SignedIn>
+    //       <DisplayLists />
+    //       <button onClick={() => signOut()}>Sign Out</button>
+    //     </SignedIn>
+    //     <SignedOut>
+    //       <RedirectToSignIn />
+    //     </SignedOut>
+    //   </>
+    // );
+  );
+}
+
+// function Status() {
+//   return createPortal(
+//     <span className="text-white p-2 bg-green-600 self-start rounded-xl">
+//       Happy
+//     </span>,
+//     document.body
+//   );
+// }
+
+function Child() {
+  throw new Error("Something went wrong");
+
+  return <h1>Child Component</h1>;
+}
+export default App;
