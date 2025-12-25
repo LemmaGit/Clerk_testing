@@ -1,36 +1,48 @@
-import { ErrorBoundary } from "react-error-boundary";
-import Fallback from "./components/ErrorBoundaries";
-import { useState } from "react";
-import UserProfile from "./components/UserProfile";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import { lazy, Suspense, type JSX } from "react";
+import { HashLoader } from "react-spinners";
+const Home = lazy(() => import("./components/Home"));
+const About = lazy(() => import("./components/About"));
+const Heavy = lazy(() => import("./components/Heavy"));
 
-function App() {
+const withSuspense = (
+  Component: React.LazyExoticComponent<() => JSX.Element>
+) => {
+  return function SuspendedComponent() {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex items-center justify-center h-screen text-xl bg-white/40 rounded-xl">
+            <HashLoader />
+          </div>
+        }
+      >
+        <Component />
+      </Suspense>
+    );
+  };
+};
+
+const HomePage = withSuspense(Home);
+const AboutPage = withSuspense(About);
+const HeavyPage = withSuspense(Heavy);
+
+export default function App() {
   return (
-    <ErrorBoundary
-      FallbackComponent={Fallback}
-      onReset={() => window.location.reload()}
-      onError={(error, info) => {
-        console.log(error, info);
-      }}
-    >
-      <UserProfile />
-      <Child />
-    </ErrorBoundary>
+    <BrowserRouter>
+      <Navbar />
+      <AppRoutes />
+    </BrowserRouter>
   );
 }
 
-function Child() {
-  const [error, setError] = useState(false);
-
-  if (error) {
-    throw new Error("Something went wrong");
-  }
+function AppRoutes() {
   return (
-    <div>
-      <button className="bg-red-500!" onClick={() => setError(true)}>
-        Cause Error
-      </button>
-    </div>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/heavy" element={<HeavyPage />} />
+    </Routes>
   );
 }
-
-export default App;
