@@ -13,7 +13,7 @@ const withSuspense = (
     return (
       <Suspense
         fallback={
-          <div className="flex items-center justify-center h-screen text-xl bg-white/40 rounded-xl">
+          <div className="flex items-center justify-center mt-20 text-xl bg-white/40 rounded-xl">
             <HashLoader />
           </div>
         }
@@ -29,6 +29,31 @@ const AboutPage = withSuspense(About);
 const HeavyPage = withSuspense(Heavy);
 
 export default function App() {
+  return <AppWithRoutes />;
+  // return (
+  //   <div className="flex flex-col gap-2 max-w-1/2 mx-auto">
+  //     <Button size="s">small</Button>
+  //     <Button>medium</Button>
+  //     <Button size="l">large</Button>
+  //     <Button href="/" As="a">
+  //       Link
+  //     </Button>
+  //   </div>
+  // );
+}
+
+function Button({ As = "button", size = "m", ...otherProps }) {
+  return (
+    <As
+      {...otherProps}
+      className={`
+    px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-center
+    `}
+    />
+  );
+}
+
+function AppWithRoutes() {
   return (
     <BrowserRouter>
       <Navbar />
@@ -36,7 +61,6 @@ export default function App() {
     </BrowserRouter>
   );
 }
-
 function AppRoutes() {
   return (
     <Routes>
